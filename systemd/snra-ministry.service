@@ -1,0 +1,29 @@
+[Unit]
+Description=SNRA Ministry Central API
+Documentation=https://github.com/your-org/snra-ministry-central
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/snra/ministry
+EnvironmentFile=/opt/snra/ministry/.env
+ExecStart=/opt/snra/ministry/venv/bin/python run.py
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+StartLimitBurst=3
+StartLimitIntervalSec=60
+
+# Security hardening
+# [SECURITY PARTNER]: review and tighten before production
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+StandardOutput=append:/opt/snra/logs/ministry.log
+StandardError=append:/opt/snra/logs/ministry.log
+
+[Install]
+WantedBy=multi-user.target
